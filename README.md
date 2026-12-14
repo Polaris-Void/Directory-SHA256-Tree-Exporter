@@ -61,7 +61,7 @@ The generated `File List Log.txt` creates an organized tabular report similar to
 
 ## 🚀 How to Use
 
-1. Place the script file (saved with a `.bat` extension, e.g., `Export-File-List-SHA256.bat`) inside the directory you want to audit.
+1. Place the script file (saved with a `.bat` extension, e.g., `Directory-SHA256-Tree-Exporter.bat`) inside the directory you want to audit.
 2. **Double-click** the script to execute it.
 3. The terminal will display real-time scan progress and statistics.
 4. A report file named **`File List Log.txt`** will be generated in the same directory.
