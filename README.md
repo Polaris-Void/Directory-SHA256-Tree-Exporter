@@ -21,14 +21,14 @@ It outputs an organized, wide-format UTF-8 report without requiring third-party 
 - **📐 Dynamic Wide-Table Formatting:** Measures path lengths and automatically aligns columns and table borders to comfortably accommodate deep folder paths and 64-character hashes.
 - **📈 Statistical Summary:** Provides an audit summary displaying total folders scanned, total files processed, aggregate size (both human-readable and raw bytes), and execution time using high-precision timers.
 - **🌐 Full UTF-8 Encoding:** Accurately preserves international filenames, Persian/Arabic characters, special symbols, and emojis without encoding errors.
-- **🛡️ Self-Excluding Log:** Automatically ignores its own log file (`File List Log.txt`) during scanning to prevent skewed audit numbers.
+- **🛡️ Self-Excluding Log:** Automatically ignores its own log file (`Directory-SHA256-Audit-Log.txt`) during scanning to prevent skewed audit numbers.
 - **⚡ Zero Dependencies:** 100% native Windows script using Command Prompt and PowerShell.
 
 ---
 
 ## 📄 Output Preview
 
-The generated `File List Log.txt` creates an organized tabular report similar to this:
+The generated `Directory-SHA256-Audit-Log.txt` creates an organized tabular report similar to this:
 
 ```text
 =================================================================================================================================================================
@@ -64,7 +64,7 @@ The generated `File List Log.txt` creates an organized tabular report similar to
 1. Place the script file (saved with a `.bat` extension, e.g., `Directory-SHA256-Tree-Exporter.bat`) inside the directory you want to audit.
 2. **Double-click** the script to execute it.
 3. The terminal will display real-time scan progress and statistics.
-4. A report file named **`File List Log.txt`** will be generated in the same directory.
+4. A report file named **`Directory-SHA256-Audit-Log.txt`** will be generated in the same directory.
 5. The console window will automatically close after 5 seconds (or upon pressing any key).
 
 ---

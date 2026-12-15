@@ -4,7 +4,7 @@ setlocal EnableExtensions
 title Directory Tree, Metadata & SHA-256 Auditor
 
 :: دریافت مسیرها
-set "LOGFILE=%~dp0File List Log.txt"
+set "LOGFILE=%~dp0Directory-SHA256-Audit-Log.txt"
 set "TARGET_DIR=%~dp0"
 
 cls
@@ -60,7 +60,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "Write-Host ('    Total Data Size :  {0} ({1:N0} Bytes)' -f $totSz, $global:sz) -ForegroundColor Yellow; " ^
     "Write-Host ('    Execution Time  :  {0:N2} Seconds' -f $sw.Elapsed.TotalSeconds) -ForegroundColor White; Write-Host ''; " ^
     "Write-Host '   ══════════════════════════════════════════════════════════════════════════' -ForegroundColor DarkGray; " ^
-    "Write-Host '    ✔ Exported To   : File List Log.txt' -ForegroundColor Green; " ^
+    "Write-Host '    ✔ Exported To   : Directory-SHA256-Audit-Log.txt' -ForegroundColor Green; " ^
     "Write-Host '   ══════════════════════════════════════════════════════════════════════════' -ForegroundColor DarkGray;"
 
 echo.
