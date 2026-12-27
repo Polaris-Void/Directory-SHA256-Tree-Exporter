@@ -2,75 +2,70 @@
 
 English | [فارسی](README.FA.md)
 
+# Directory-SHA256-Tree-Exporter
+
+**Tree, sizes, dates and a SHA-256 fingerprint for every file.**
+
+The auditing sibling of Directory-Tree-Exporter: drop the batch file into a folder and it writes `Directory-SHA256-Audit-Log.txt` — the full recursive tree with each file's size, modified/creation dates and its **SHA-256 hash**, so you can prove later that nothing changed. Read-only apart from the report itself.
+
+[![offline 100%](https://img.shields.io/badge/offline-100%25-0b7d72)](#safety)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](#requirements)
+[![no telemetry](https://img.shields.io/badge/telemetry-none-0b7d72)](#safety)
+[![Persian and English](https://img.shields.io/badge/i18n-fa%20%C2%B7%20en-d4a72c)](#features)
+[![Apache 2.0 license](https://img.shields.io/badge/license-Apache--2.0-blue)](#license)
+
 </div>
 
-# Directory Tree, Metadata & SHA-256 Auditor
-
-A high-precision, automated Windows Batch & PowerShell hybrid utility designed to recursively scan directory structures, map visual folder hierarchies, extract file metadata, and calculate cryptographic **SHA-256 hashes** for comprehensive data integrity auditing.
-
-It outputs an organized, wide-format UTF-8 report without requiring third-party tools, external libraries, or administrator privileges.
-
 ---
 
-## ✨ Features
+## Features
 
-- **🔒 Cryptographic SHA-256 Hashing:** Generates a unique 64-character SHA-256 checksum for every file via native PowerShell (`Get-FileHash`) to verify data integrity and detect tampering or corruption.
-- **🛡️ Error Resilient (Access Denied Handling):** Gracefully catches locked or restricted files and tags them as `<ACCESS DENIED>` without halting the scan.
-- **🌳 Visual Directory Hierarchy:** Renders folder structures with clean Unicode box-drawing characters (`├──`, `└──`, `│`) for clear structural visualization.
-- **📊 Detailed File Metadata:** Captures human-readable file sizes (formatted dynamically to B, KB, MB, or GB), exact modification dates, and creation dates.
-- **📐 Dynamic Wide-Table Formatting:** Measures path lengths and automatically aligns columns and table borders to comfortably accommodate deep folder paths and 64-character hashes.
-- **📈 Statistical Summary:** Provides an audit summary displaying total folders scanned, total files processed, aggregate size (both human-readable and raw bytes), and execution time using high-precision timers.
-- **🌐 Full UTF-8 Encoding:** Accurately preserves international filenames, Persian/Arabic characters, special symbols, and emojis without encoding errors.
-- **🛡️ Self-Excluding Log:** Automatically ignores its own log file (`Directory-SHA256-Audit-Log.txt`) during scanning to prevent skewed audit numbers.
-- **⚡ Zero Dependencies:** 100% native Windows script using Command Prompt and PowerShell.
+- **SHA-256 for every file** via PowerShell `Get-FileHash`
+- **Recursive tree** with branch glyphs, folders first, alphabetical; hidden/system items included
+- **Metadata columns** — size, date modified, date created, hash
+- **`<ACCESS DENIED>` marker** instead of crashing on unreadable files
+- **Summary block** — folder/file counts, total size, execution time
+- **UTF-8 with BOM** report; the report excludes itself and re-runs overwrite it
 
----
+## Requirements
 
-## 📄 Output Preview
+Windows 10/11 (PowerShell built in; launched with `-ExecutionPolicy Bypass` for that run only). No administrator rights needed unless scanning protected locations. Hashing reads every byte — large folders take real time and disk I/O.
 
-The generated `Directory-SHA256-Audit-Log.txt` creates an organized tabular report similar to this:
+## Usage
 
-```text
-=================================================================================================================================================================
-                                                                DIRECTORY TREE & FILE AUDIT REPORT                                                               
-=================================================================================================================================================================
-  Target Path  :  C:\MyProject
-  Generated On :  2026-09-15 16:00:00
-=================================================================================================================================================================
+1. Copy `Directory-SHA256-Tree-Exporter.bat` into the folder to audit.
+2. Double-click it and wait — hashing is only as fast as your disk.
+3. Open `Directory-SHA256-Audit-Log.txt` beside the script.
+4. To verify later, run it again and compare the two reports (or a single file's hash with `Get-FileHash`).
 
-  PATH / TREE STRUCTURE                   SIZE         DATE MODIFIED          DATE CREATED                            SHA-256 HASH                          
-  ---------------------------------   ----------   -------------------   -------------------   ----------------------------------------------------------------
-  .                                       <DIR>    2026-09-15 15:30:10   2026-09-15 15:30:10   -                                                               
-  ├── src/                                <DIR>    2026-09-15 15:45:22   2026-09-15 15:30:15   -                                                               
-  │   ├── index.js                     12.45 KB    2026-09-15 15:44:00   2026-09-15 15:31:00   A1B2C3D4E5F60718293A4B5C6D7E8F90123456789ABCDEF0123456789ABCDEF0
-  │   └── utils.js                      4.10 KB    2026-09-15 15:40:12   2026-09-15 15:31:20   E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
-  └── README.md                         1.85 KB    2026-09-15 15:50:00   2026-09-15 15:30:10   8F434346648F6B96DF89DDAE13A4C7F7AB190A97A0DF161A92804CFD363D52A0
-  ---------------------------------   ----------   -------------------   -------------------   ----------------------------------------------------------------
+## What it changes
 
-=================================================================================================================================================================
-                                                                       STATISTICAL SUMMARY                                                                       
-=================================================================================================================================================================
-  Total Folders   :  1
-  Total Files     :  3
-  Total File Size :  18.40 KB (18,842 Bytes)
-  Execution Time  :  0.42 Seconds
-=================================================================================================================================================================
-```
+<table width="100%">
+<thead><tr><th align="left">Action</th><th align="left">Effect</th><th align="left">Undo</th></tr></thead>
+<tbody>
+<tr><td align="left">Scan + hash</td><td align="left">Read-only; every file is read fully to compute its hash</td><td align="left">—</td></tr>
+<tr><td align="left">Report</td><td align="left">Creates/overwrites `Directory-SHA256-Audit-Log.txt` beside the script</td><td align="left">Delete the log file</td></tr>
+</tbody></table>
 
----
 
-## 🚀 How to Use
+## Safety
 
-1. Place the script file (saved with a `.bat` extension, e.g., `Directory-SHA256-Tree-Exporter.bat`) inside the directory you want to audit.
-2. **Double-click** the script to execute it.
-3. The terminal will display real-time scan progress and statistics.
-4. A report file named **`Directory-SHA256-Audit-Log.txt`** will be generated in the same directory.
-5. The console window will automatically close after 5 seconds (or upon pressing any key).
+- The scan is **read-only**; the only file written is the report, overwritten on re-run without asking — rename the old report first if you want to diff against it.
+- ⚠️ Hashing a whole drive can take **hours** and keeps the disk busy; there is no pause or depth limit.
+- Unreadable folders are silently skipped and unreadable files are marked `<ACCESS DENIED>` — an audit with such rows is incomplete.
+- ⚠️ The report contains every file name and hash — treat it as sensitive before sharing.
 
----
+## FAQ
 
-## 💻 System Requirements
+**How do I verify one file against the report?**
+Run `Get-FileHash <file> -Algorithm SHA256` in PowerShell and compare with the hash column.
 
-- **OS:** Windows 8.1, Windows 10, or Windows 11.
-- **PowerShell:** Version 4.0 or later (required for `Get-FileHash`; enabled by default on Windows 8.1, 10, and 11).
-- **Permissions:** Standard user privileges (Administrator access is **not** required unless scanning protected system folders).
+**Why is a hash `<ACCESS DENIED>`?**
+The file could not be opened with your permissions (locked or protected). Close the owning app or run as administrator, then re-run.
+
+**Does the hash include the file name or dates?**
+No — SHA-256 of the file content only. Renaming a file does not change its hash; changing one byte does.
+
+## License
+
+Released under the [Apache License 2.0](LICENSE). See [SECURITY.md](SECURITY.md) for the security policy and disclaimer.
