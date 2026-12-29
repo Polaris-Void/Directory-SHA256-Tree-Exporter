@@ -24,7 +24,7 @@ The auditing sibling of Directory-Tree-Exporter: drop the batch file into a fold
 - **Recursive tree** with branch glyphs, folders first, alphabetical; hidden/system items included
 - **Metadata columns** — size, date modified, date created, hash
 - **`<ACCESS DENIED>` marker** instead of crashing on unreadable files
-- **Summary block** — folder/file counts, total size, execution time
+- **Summary block** — folder/file counts, total size, execution time (scan, hashing and writing the report)
 - **UTF-8 with BOM** report; the report excludes itself and re-runs overwrite it
 
 ## Requirements
@@ -53,6 +53,8 @@ Windows 10/11 (PowerShell built in; launched with `-ExecutionPolicy Bypass` for 
 - The scan is **read-only**; the only file written is the report, overwritten on re-run without asking — rename the old report first if you want to diff against it.
 - ⚠️ Hashing a whole drive can take **hours** and keeps the disk busy; there is no pause or depth limit.
 - Unreadable folders are silently skipped and unreadable files are marked `<ACCESS DENIED>` — an audit with such rows is incomplete.
+- ⚠️ **Junctions/symlinks are not followed.** A junction or directory symlink is listed once, marked `<LINK>`, and never entered, so a junction loop cannot make the audit run forever or hash the same tree twice — but the contents behind the link are not audited either.
+- If the PowerShell scan itself fails, the batch file reports the failure with its exit code instead of claiming success, and warns that the report may be missing or incomplete.
 - ⚠️ The report contains every file name and hash — treat it as sensitive before sharing.
 
 ## FAQ
@@ -65,6 +67,12 @@ The file could not be opened with your permissions (locked or protected). Close 
 
 **Does the hash include the file name or dates?**
 No — SHA-256 of the file content only. Renaming a file does not change its hash; changing one byte does.
+
+**Does it follow junctions/symlinks?**
+No. A junction or directory symlink is listed once, marked `<LINK>`, and
+never entered, so a junction loop cannot make the audit run forever.
+The files behind the link get no hash rows — audit that folder
+separately if you need them.
 
 ## License
 

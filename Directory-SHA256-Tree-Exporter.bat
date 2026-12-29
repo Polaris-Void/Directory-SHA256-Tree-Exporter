@@ -34,11 +34,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "        $it=$items[$i]; if($it.FullName -eq $log){continue}; $last=($i -eq ($c - 1)); " ^
     "        $br=if($last){[char]0x2514+[char]0x2500+[char]0x2500+' '}else{[char]0x251C+[char]0x2500+[char]0x2500+' '}; $nxt=if($last){$pfx+'    '}else{$pfx+[char]0x2502+'   '}; " ^
     "        $cDate=$it.CreationTime.ToString('yyyy-MM-dd HH:mm:ss'); $mDate=$it.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'); " ^
-    "        if($it.PSIsContainer){ $global:d++; $records.Add([PSCustomObject]@{T=($pfx+$br+$it.Name+'/'); S='<DIR>'; M=$mDate; C=$cDate; H='-'}); Scan-Dir $it.FullName $nxt; } " ^
+    "        if($it.PSIsContainer){ $global:d++; if(($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0){ $records.Add([PSCustomObject]@{T=($pfx+$br+$it.Name+'/'); S='<LINK>'; M=$mDate; C=$cDate; H='-'}); } else { $records.Add([PSCustomObject]@{T=($pfx+$br+$it.Name+'/'); S='<DIR>'; M=$mDate; C=$cDate; H='-'}); Scan-Dir $it.FullName $nxt; } } " ^
     "        else{ $global:f++; $global:sz += $it.Length; $h=try{(Get-FileHash -LiteralPath $it.FullName -Algorithm SHA256 -ErrorAction Stop).Hash}catch{'<ACCESS DENIED>'}; $records.Add([PSCustomObject]@{T=($pfx+$br+$it.Name); S=(F-Sz $it.Length); M=$mDate; C=$cDate; H=$h}); } " ^
     "    } " ^
     "}; " ^
-    "Scan-Dir $t ''; $sw.Stop(); " ^
+    "Scan-Dir $t ''; " ^
     "$maxT=36; foreach($r in $records){if($r.T.Length -gt $maxT){$maxT=$r.T.Length}}; $colW=$maxT+2; " ^
     "$bLen=[Math]::Max(120, ($colW+124)); $banner=[string]('=' * $bLen); " ^
     "function C-Txt($txt, $w){ $pL=[Math]::Max(0, [int](($w-$txt.Length)/2)); $pR=[Math]::Max(0, $w-$txt.Length-$pL); return ((' ' * $pL) + $txt + (' ' * $pR)) }; " ^
@@ -49,10 +49,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "$w.WriteLine(('  Target Path  :  {0}' -f $t)); $w.WriteLine(('  Generated On :  {0}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))); $w.WriteLine($banner); $w.WriteLine(''); " ^
     "$w.WriteLine(($fmt -f 'PATH / TREE STRUCTURE', '   SIZE   ', '   DATE MODIFIED   ', '   DATE CREATED    ', (C-Txt 'SHA-256 HASH' 64))); $w.WriteLine($sep); " ^
     "foreach($r in $records){ $w.WriteLine(($fmt -f $r.T, $r.S, $r.M, $r.C, $r.H)) }; $w.WriteLine($sep); $w.WriteLine(''); " ^
-    "$totSz=F-Sz $global:sz; $w.WriteLine($banner); $w.WriteLine((C-Txt 'STATISTICAL SUMMARY' $bLen)); $w.WriteLine($banner); " ^
+    "$elapsed=$sw.Elapsed.TotalSeconds; $totSz=F-Sz $global:sz; $w.WriteLine($banner); $w.WriteLine((C-Txt 'STATISTICAL SUMMARY' $bLen)); $w.WriteLine($banner); " ^
     "$w.WriteLine(('  Total Folders   :  {0:N0}' -f $global:d)); $w.WriteLine(('  Total Files     :  {0:N0}' -f $global:f)); " ^
-    "$w.WriteLine(('  Total File Size :  {0} ({1:N0} Bytes)' -f $totSz, $global:sz)); $w.WriteLine(('  Execution Time  :  {0:N2} Seconds' -f $sw.Elapsed.TotalSeconds)); " ^
-    "$w.WriteLine($banner); $w.WriteLine((C-Txt 'END OF REPORT' $bLen)); $w.WriteLine($banner); $w.Close(); " ^
+    "$w.WriteLine(('  Total File Size :  {0} ({1:N0} Bytes)' -f $totSz, $global:sz)); $w.WriteLine(('  Execution Time  :  {0:N2} Seconds' -f $elapsed)); " ^
+    "$w.WriteLine($banner); $w.WriteLine((C-Txt 'END OF REPORT' $bLen)); $w.WriteLine($banner); $w.Close(); $sw.Stop(); " ^
     "Write-Host ''; Write-Host '   ──────────────────────────────────────────────────────────────────────────' -ForegroundColor DarkGray; " ^
     "Write-Host '    ✔ SCAN COMPLETED SUCCESSFULLY' -ForegroundColor Green; Write-Host '   ──────────────────────────────────────────────────────────────────────────' -ForegroundColor DarkGray; Write-Host ''; " ^
     "Write-Host ('    Folders Scanned :  {0:N0}' -f $global:d) -ForegroundColor Cyan; " ^
@@ -63,6 +63,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "Write-Host '    ✔ Exported To   : Directory-SHA256-Audit-Log.txt' -ForegroundColor Green; " ^
     "Write-Host '   ══════════════════════════════════════════════════════════════════════════' -ForegroundColor DarkGray;"
 
+set "PS_EXIT=%ERRORLEVEL%"
+if not "%PS_EXIT%"=="0" (
+    echo.
+    echo    [ERROR] The scan failed ^(PowerShell exit code %PS_EXIT%^).
+    echo    [ERROR] The report may be missing or incomplete: Directory-SHA256-Audit-Log.txt
+    echo    [ERROR] Check that the folder is readable and the report file is not open or locked.
+    pause
+    exit /b %PS_EXIT%
+)
 echo.
 echo    Closing automatically in 5 seconds (or press any key)...
 timeout /t 5 > nul
+exit /b 0
