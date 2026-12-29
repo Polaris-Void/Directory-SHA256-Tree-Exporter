@@ -26,7 +26,7 @@ The auditing sibling of Directory-Tree-Exporter: drop the batch file into a fold
 - **Recursive tree** with branch glyphs, folders first, alphabetical; hidden/system items included
 - **Metadata columns** — size, date modified, date created, hash
 - **`<HASH FAILED>` marker** (with a failure count) instead of crashing on files that cannot be hashed
-- **Summary block** — folder/file counts, total size, execution time (scan, hashing and writing the report)
+- **Summary block** — folder/file counts, total size, scan time (the console shows the total time including writing the report)
 - **UTF-8 with BOM** report; the report excludes itself and re-runs overwrite it
 
 ## Requirements
@@ -54,10 +54,12 @@ Windows 10/11 (PowerShell built in). No administrator rights needed unless scann
 
 - The scan is **read-only**; the only file written is the report, overwritten on re-run without asking — rename the old report first if you want to diff against it.
 - ⚠️ Hashing a whole drive can take **hours** and keeps the disk busy; there is no pause or depth limit.
-- Unreadable folders are counted as **Unreadable Dirs** and files that cannot be hashed are marked `<HASH FAILED>` (locked, deleted mid-scan, path too long, or no permission); either one makes the final banner say **COMPLETED WITH WARNINGS**, so an incomplete audit is never presented as complete.
+- Unreadable folders are counted as **Unreadable Dirs** and files that cannot be hashed are marked `<HASH FAILED>` (locked, deleted mid-scan, path too long, or no permission); either one makes the final banner say **COMPLETED WITH WARNINGS**, so an incomplete audit is never presented as complete. One unreadable item does not drop the rest of its folder. Exit codes: `0` complete, `2` report written but incomplete (including when the target folder itself cannot be read), `1` scan failed.
+- If the report path itself is a symlink/junction/hardlink, the scan refuses to overwrite its target and stops with an error — remove the link first.
 - ⚠️ **Junctions/symlinks are not followed.** A junction or directory symlink is listed once, marked `<LINK>`, and never entered, so a junction loop cannot make the audit run forever or hash the same tree twice — but the contents behind the link are not audited either.
 - If the PowerShell scan itself fails, the batch file reports the failure with its exit code instead of claiming success, and warns that the report may be missing or incomplete.
 - ⚠️ The report contains every file name and hash — treat it as sensitive before sharing.
+- Interrupting with Ctrl+C mid-scan can leave the console code page at 65001; run `chcp` with your usual code page to restore it.
 
 ## FAQ
 
